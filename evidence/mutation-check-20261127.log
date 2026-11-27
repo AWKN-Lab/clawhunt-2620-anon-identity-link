@@ -1,0 +1,87 @@
+logic sha256 before: 08e786d5868c711481d70f672f1c9098e34d3f09e382511f9e8cb0324997addf
+migration sha256 before: b3f1cdca3b4f3ef54521c3684530c6b28d7acf9cf9f53274f40798ab199eaaad
+=== PHASE A: 原逻辑全量 pytest ===
+...............                                                          [100%]
+15 passed in 81.99s (0:01:21)
+PHASE A exit=0
+=== PHASE B: 变异逻辑（冲突时覆盖原关联）跑 test_ac2_conflict.py ===
+FF.F                                                                     [100%]
+=================================== FAILURES ===================================
+______________ test_conflict_recorded_and_original_link_unchanged ______________
+
+session = <sqlalchemy.orm.session.Session object at 0x70db0aa06930>
+
+    def test_conflict_recorded_and_original_link_unchanged(session):
+        link, created, _ = _link(session)
+        assert created is True
+        before_updated = link.updated_at
+    
+        same_link, created2, conflict = link_on_auth_success(
+            session,
+            org_id=ORG_A,
+            site_id=SITE_A,
+            anon_id=ANON_1,
+            contact_id=CONTACT_2,
+            now=datetime(2026, 11, 27, 10, 5, 0, tzinfo=timezone.utc),
+        )
+        assert created2 is False
+>       assert conflict is not None
+E       assert None is not None
+
+tests/test_ac2_conflict.py:45: AssertionError
+_________ test_second_conflict_also_recorded_original_still_unchanged __________
+
+session = <sqlalchemy.orm.session.Session object at 0x70db0aa524e0>
+
+    def test_second_conflict_also_recorded_original_still_unchanged(session):
+        _link(session)
+        link_on_auth_success(
+            session, org_id=ORG_A, site_id=SITE_A, anon_id=ANON_1, contact_id=CONTACT_2
+        )
+        _, _, conflict2 = link_on_auth_success(
+            session, org_id=ORG_A, site_id=SITE_A, anon_id=ANON_1, contact_id=CONTACT_3
+        )
+>       assert conflict2 is not None
+E       assert None is not None
+
+tests/test_ac2_conflict.py:69: AssertionError
+_____________________ test_conflicts_queryable_per_anon_id _____________________
+
+session = <sqlalchemy.orm.session.Session object at 0x70db0aa52240>
+
+    def test_conflicts_queryable_per_anon_id(session):
+        _link(session)
+        link_on_auth_success(
+            session, org_id=ORG_A, site_id=SITE_A, anon_id=ANON_1, contact_id=CONTACT_2
+        )
+        link_on_auth_success(
+            session, org_id=ORG_A, site_id=SITE_A, anon_id=ANON_1, contact_id=CONTACT_3
+        )
+        rows = (
+            session.query(TrackIdentityConflict)
+            .filter(TrackIdentityConflict.anon_id == ANON_1)
+            .order_by(TrackIdentityConflict.occurred_at)
+            .all()
+        )
+>       assert [r.attempted_contact_id for r in rows] == [CONTACT_2, CONTACT_3]
+E       AssertionError: assert [] == [UUID('888888...99999999999')]
+E         
+E         Right contains 2 more items, first extra item: UUID('88888888-8888-4888-8888-888888888888')
+E         Use -v to get more diff
+
+tests/test_ac2_conflict.py:111: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ac2_conflict.py::test_conflict_recorded_and_original_link_unchanged
+FAILED tests/test_ac2_conflict.py::test_second_conflict_also_recorded_original_still_unchanged
+FAILED tests/test_ac2_conflict.py::test_conflicts_queryable_per_anon_id - Ass...
+3 failed, 1 passed in 26.12s
+PHASE B exit=1
+logic sha256 after: 08e786d5868c711481d70f672f1c9098e34d3f09e382511f9e8cb0324997addf
+migration sha256 after: b3f1cdca3b4f3ef54521c3684530c6b28d7acf9cf9f53274f40798ab199eaaad
+logic unchanged: True
+migration unchanged: True
+=== PHASE C: 恢复原逻辑，全量 pytest ===
+...............                                                          [100%]
+15 passed in 101.00s (0:01:41)
+PHASE C exit=0
+MUTATION CHECK: PASS

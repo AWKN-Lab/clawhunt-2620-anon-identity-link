@@ -1,0 +1,71 @@
+PY=.venv/bin/python (Python 3.12.3)
+TEST_PY=.venv/bin/python (pytest 9.2.0)
+=== 1/3 Alembic 验证（临时 SQLite：upgrade / check / downgrade / upgrade）===
+$ alembic upgrade head (exit=0)
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, create track_identity_link + track_identity_conflict + track_raw_event
+$ alembic current (exit=0)
+0001 (head)
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+$ alembic check (exit=0)
+No new upgrade operations detected.
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+$ alembic downgrade -1 (exit=0)
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0001 -> , create track_identity_link + track_identity_conflict + track_raw_event
+$ alembic upgrade head (exit=0)
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, create track_identity_link + track_identity_conflict + track_raw_event
+$ alembic check (exit=0)
+No new upgrade operations detected.
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+ALEMBIC VERIFY: PASS
+=== 2/3 自测 pytest ===
+...............                                                          [100%]
+15 passed in 69.18s (0:01:09)
+=== 3/3 核对 MANIFEST ===
+.github/workflows/ci.yml: OK
+.gitignore: OK
+ACCEPTANCE-EVIDENCE.md: OK
+README.md: OK
+evidence/alembic-20261127.log: OK
+evidence/mutation-check-20261127.log: OK
+evidence/pytest-20261127.log: OK
+migrations/README.md: OK
+migrations/alembic.ini: OK
+migrations/env.py: OK
+migrations/versions/0001_create_track_identity_link.py: OK
+requirements.txt: OK
+scripts/mutation_check.py: OK
+scripts/verify_alembic.py: OK
+sdk/__init__.py: OK
+sdk/anon_sdk.py: OK
+sdk/setUser.example.ts: OK
+setup.sh: OK
+src/__init__.py: OK
+src/identity_link.py: OK
+src/models.py: OK
+tests/conftest.py: OK
+tests/test_ac1_alembic.py: OK
+tests/test_ac1_link.py: OK
+tests/test_ac2_conflict.py: OK
+tests/test_ac3_no_backfill.py: OK
+SELFTEST: PASS
